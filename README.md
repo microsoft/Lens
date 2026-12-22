@@ -320,6 +320,10 @@ Pick a variant by passing its repo id to `--repo_id` (CLI) or `LensPipeline.from
 
 > **Important:** run from the cloned repo root so `from lens import LensPipeline` resolves to this package &mdash; importing `lens` is what registers `LensGptOssEncoder` / `LensTransformer2DModel` with the `transformers` and `diffusers` namespaces that `model_index.json` references.
 
+The CLI requires safetensors weights for all model components and rejects
+model-supplied Python code. For pickle-only exports, obtain a safetensors export
+from the trusted model producer.
+
 **Python API:**
 
 ```python
@@ -327,7 +331,8 @@ import torch
 from lens import LensPipeline
 
 pipe = LensPipeline.from_pretrained(
-    "microsoft/Lens", torch_dtype=torch.bfloat16
+    "microsoft/Lens", torch_dtype=torch.bfloat16,
+    use_safetensors=True, trust_remote_code=False,
 ).to("cuda")
 
 image = pipe(

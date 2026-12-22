@@ -86,7 +86,10 @@ def main() -> None:
     # try to keep them that way unless we pass an explicit Mxfp4Config that
     # asks for dequantization. MXFP4 kernels need Hopper-or-newer GPUs, so on
     # A100/V100 we may consider dequantizing to bf16/fp16.
-    text_encoder_kwargs = {"subfolder": "text_encoder", "dtype": dtype}
+    text_encoder_kwargs = {
+        "subfolder": "text_encoder", "dtype": dtype,
+        "use_safetensors": True, "trust_remote_code": False,
+    }
     try:
         from transformers import Mxfp4Config
         text_encoder_kwargs["quantization_config"] = Mxfp4Config(
@@ -101,7 +104,8 @@ def main() -> None:
     )
 
     pipe = LensPipeline.from_pretrained(
-        args.repo_id, text_encoder=text_encoder, torch_dtype=dtype
+        args.repo_id, text_encoder=text_encoder, torch_dtype=dtype,
+        use_safetensors=True, trust_remote_code=False,
     )
 
     if args.offload:
